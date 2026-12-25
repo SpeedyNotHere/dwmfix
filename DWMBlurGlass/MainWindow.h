@@ -21,6 +21,8 @@
 
 namespace MDWMBlurGlass
 {
+	extern std::wstring g_mainPageFailureStage;
+
 	inline const std::wstring g_vernum = L"2.3.1";
 
 	Mui::_m_result MainWindow_SrcEventProc(Mui::MWindowCtx*, const Mui::MWndDefEventSource&, Mui::MEventCodeEnum, Mui::_m_param);
