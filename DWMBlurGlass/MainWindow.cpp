@@ -74,24 +74,33 @@ namespace MDWMBlurGlass
 		bgStyle.bkgndColor = Color::M_RGBA(245, 241, 249, 255);
 		root->SetBackground(bgStyle);
 
+		const wchar_t* startupStage = L"MainWindowPage constructor";
 		try
 		{
 			g_mainPage = new MainWindowPage(root, ui);
+
+			startupStage = L"ColorPickerDlg constructor";
 			g_colorDialog = new ColorPickerDlg(root, ui);
+
+			startupStage = L"MainWindowPage::CreateTitleBar";
 			g_mainPage->CreateTitleBar(ui);
 		}
-		catch (const std::exception&)
+		catch (const std::exception& error)
 		{
-			MessageBoxW(nullptr,
-				L"A C++ exception occurred while creating the main UI. Check the page, dialog, and title-bar constructors.",
-				L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+			std::wstring message = L"Startup failed during: ";
+			message += startupStage;
+			message += L"\\nReason: ";
+			for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
+				message += static_cast<wchar_t>(*p);
+			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
 		}
 		catch (...)
 		{
-			MessageBoxW(nullptr,
-				L"Main UI construction failed. A page, dialog, or title-bar control could not be created.",
-				L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+			std::wstring message = L"Startup failed during: ";
+			message += startupStage;
+			message += L"\\nAn unknown exception was thrown.";
+			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
 		}
 		return true;
