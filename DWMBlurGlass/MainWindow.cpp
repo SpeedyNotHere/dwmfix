@@ -36,7 +36,16 @@ namespace MDWMBlurGlass
 	bool MainWindow_InitWindow(const MWindowCtx* ctx, UIControl* root, XML::MuiXML* ui)
 	{
 		if (!LoadDefualtUIStyle(ui))
+		{
+			const std::wstring resourcePath = Utils::GetCurrentDir() + L"\\data\\defaultres.dmres";
+			const DWORD attributes = GetFileAttributesW(resourcePath.c_str());
+			const std::wstring message =
+				L"Could not load the UI resource file.\\nExpected: " + resourcePath +
+				L"\\nFile exists: " + (attributes != INVALID_FILE_ATTRIBUTES ? L"yes" : L"no") +
+				L"\\nCheck that data\\\\defaultres.dmres is beside DWMBlurGlass.exe.";
+			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
+		}
 
 		auto [locale, parentLocale] = GetSystemLocaleAndParent();
 		if (!LoadLanguageString(ui, locale, true))
@@ -44,7 +53,10 @@ namespace MDWMBlurGlass
 			if (!LoadLanguageString(ui, parentLocale, true))
 			{
 				if (!LoadLanguageString(ui, L"en-US", true))
+				{
+					MessageBoxW(nullptr, L"Could not load en-US.xml from data\\\\lang.", L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 					return false;
+				}
 			}
 		}
 		else if (locale != L"en-US")
@@ -68,8 +80,18 @@ namespace MDWMBlurGlass
 			g_colorDialog = new ColorPickerDlg(root, ui);
 			g_mainPage->CreateTitleBar(ui);
 		}
-		catch(...)
+		catch (const std::exception& error)
 		{
+			const std::wstring message = L"An exception occurred while creating the main UI: " +
+				std::wstring(error.what(), error.what() + strlen(error.what()));
+			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+			return false;
+		}
+		catch (...)
+		{
+			MessageBoxW(nullptr,
+				L"Main UI construction failed. A page, dialog, or title-bar control could not be created.",
+				L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
 		}
 		return true;
