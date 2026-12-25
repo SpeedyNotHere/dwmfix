@@ -294,31 +294,26 @@ namespace MDWMBlurGlass
         }
         catch (const Mui::MError& error)
         {
-            std::wstring message = L"MainWindowPage constructor failed during: ";
-            message += constructorStage;
-            message += L"\\nMiaoUI error: ";
-            message += error.whatW();
-            message += L"\\n";
-            message += error.fullText();
-            MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+            g_mainPageFailureStage = L"MainWindowPage failed during: ";
+            g_mainPageFailureStage += constructorStage;
+            g_mainPageFailureStage += L"\\n";
+            g_mainPageFailureStage += error.whatW();
             throw;
         }
         catch (const std::exception& error)
         {
-            std::wstring message = L"MainWindowPage constructor failed during: ";
-            message += constructorStage;
-            message += L"\\nC++ exception: ";
+            g_mainPageFailureStage = L"MainWindowPage failed during: ";
+            g_mainPageFailureStage += constructorStage;
+            g_mainPageFailureStage += L"\\nC++ exception: ";
             for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
-                message += static_cast<wchar_t>(*p);
-            MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+                g_mainPageFailureStage += static_cast<wchar_t>(*p);
             throw;
         }
         catch (...)
         {
-            std::wstring message = L"MainWindowPage constructor failed during: ";
-            message += constructorStage;
-            message += L"\\nUnknown non-standard exception.";
-            MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+            g_mainPageFailureStage = L"MainWindowPage failed during: ";
+            g_mainPageFailureStage += constructorStage;
+            g_mainPageFailureStage += L"\\nUnknown non-standard exception.";
             throw;
         }
 	}
