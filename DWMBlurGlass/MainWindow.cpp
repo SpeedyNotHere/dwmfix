@@ -40,9 +40,9 @@ namespace MDWMBlurGlass
 			const std::wstring resourcePath = Utils::GetCurrentDir() + L"\\data\\defaultres.dmres";
 			const DWORD attributes = GetFileAttributesW(resourcePath.c_str());
 			const std::wstring message =
-				L"Could not load the UI resource file.\\nExpected: " + resourcePath +
-				L"\\nFile exists: " + (attributes != INVALID_FILE_ATTRIBUTES ? L"yes" : L"no") +
-				L"\\nCheck that data\\\\defaultres.dmres is beside DWMBlurGlass.exe.";
+				L"Could not load the UI resource file.\nExpected: " + resourcePath +
+				L"\nFile exists: " + (attributes != INVALID_FILE_ATTRIBUTES ? L"yes" : L"no") +
+				L"\nCheck that data\\defaultres.dmres is beside DWMBlurGlass.exe.";
 			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
 		}
@@ -54,7 +54,7 @@ namespace MDWMBlurGlass
 			{
 				if (!LoadLanguageString(ui, L"en-US", true))
 				{
-					MessageBoxW(nullptr, L"Could not load en-US.xml from data\\\\lang.", L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+					MessageBoxW(nullptr, L"Could not load en-US.xml from data\\lang.", L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 					return false;
 				}
 			}
@@ -89,7 +89,7 @@ namespace MDWMBlurGlass
 		{
 			std::wstring message = L"Startup failed during: ";
 			message += startupStage;
-			message += L"\\nReason: ";
+			message += L"\nReason: ";
 			for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
 				message += static_cast<wchar_t>(*p);
 			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
@@ -99,7 +99,7 @@ namespace MDWMBlurGlass
 		{
 			std::wstring message = L"Startup failed during: ";
 			message += startupStage;
-			message += L"\\nAn unknown exception was thrown.";
+			message += L"\nAn unknown exception was thrown.";
 			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
 		}
