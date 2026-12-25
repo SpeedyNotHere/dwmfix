@@ -2,7 +2,7 @@ name: Build DWMBlurGlass
 
 on:
   push:
-    branches: [master]
+    branches: [master, fix/dwm-startup-retry]
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -77,6 +77,12 @@ jobs:
               !(Test-Path (Join-Path $resourceOutput 'defaultres.dmres'))) {
             throw 'Runtime resource packaging verification failed.'
           }
+
+          @(
+            "commit=${{ github.sha }}"
+            "ref=${{ github.ref }}"
+            "run=${{ github.run_id }}"
+          ) | Set-Content -Path (Join-Path $output 'BUILD_INFO.txt') -Encoding ascii
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
