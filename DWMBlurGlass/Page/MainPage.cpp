@@ -296,7 +296,7 @@ namespace MDWMBlurGlass
         {
             g_mainPageFailureStage = L"MainWindowPage failed during: ";
             g_mainPageFailureStage += constructorStage;
-            g_mainPageFailureStage += L"\\n";
+            g_mainPageFailureStage += L"\n";
             g_mainPageFailureStage += error.whatW();
             throw;
         }
@@ -304,7 +304,7 @@ namespace MDWMBlurGlass
         {
             g_mainPageFailureStage = L"MainWindowPage failed during: ";
             g_mainPageFailureStage += constructorStage;
-            g_mainPageFailureStage += L"\\nC++ exception: ";
+            g_mainPageFailureStage += L"\nC++ exception: ";
             for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
                 g_mainPageFailureStage += static_cast<wchar_t>(*p);
             throw;
@@ -313,7 +313,7 @@ namespace MDWMBlurGlass
         {
             g_mainPageFailureStage = L"MainWindowPage failed during: ";
             g_mainPageFailureStage += constructorStage;
-            g_mainPageFailureStage += L"\\nUnknown non-standard exception.";
+            g_mainPageFailureStage += L"\nUnknown non-standard exception.";
             throw;
         }
 	}
