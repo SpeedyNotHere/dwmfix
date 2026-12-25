@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: Maplespe/MiaoUILite
-          ref: 2.0.8
+          ref: 3537e787417463b72eba556be01e89070781096b
           path: external/MiaoUILite
           persist-credentials: false
 
