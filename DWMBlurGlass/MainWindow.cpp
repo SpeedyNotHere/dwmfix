@@ -35,6 +35,15 @@ namespace MDWMBlurGlass
 
 	bool MainWindow_InitWindow(const MWindowCtx* ctx, UIControl* root, XML::MuiXML* ui)
 	{
+		if (!ctx || !root || !ui)
+		{
+			MessageBoxW(nullptr,
+				L"MainWindow_InitWindow received an invalid MiaoUI callback argument.\\n"
+				L"ctx, root, and ui must all be valid.",
+				L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+			return false;
+		}
+
 		if (!LoadDefualtUIStyle(ui))
 		{
 			const std::wstring resourcePath = Utils::GetCurrentDir() + L"\\data\\defaultres.dmres";
@@ -85,11 +94,22 @@ namespace MDWMBlurGlass
 			startupStage = L"MainWindowPage::CreateTitleBar";
 			g_mainPage->CreateTitleBar(ui);
 		}
+		catch (const Mui::MError& error)
+		{
+			std::wstring message = L"Startup failed during: ";
+			message += startupStage;
+			message += L"\nMiaoUI error: ";
+			message += error.whatW();
+			message += L"\n";
+			message += error.fullText();
+			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+			return false;
+		}
 		catch (const std::exception& error)
 		{
 			std::wstring message = L"Startup failed during: ";
 			message += startupStage;
-			message += L"\nReason: ";
+			message += L"\nC++ exception: ";
 			for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
 				message += static_cast<wchar_t>(*p);
 			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
