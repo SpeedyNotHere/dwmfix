@@ -52,6 +52,15 @@ jobs:
           }
           msbuild DWMBlurGlass.sln /m /p:Configuration=Release /p:Platform=x64 "/p:MUI_LITE_LIBRARY=$env:MUI_LITE_LIBRARY"
 
+      - name: Include language files
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'Languagefiles/en-US.xml')) {
+            throw 'The English language file was not found in the repository.'
+          }
+          New-Item -ItemType Directory -Force -Path 'Build/x64/Release/Languagefiles' | Out-Null
+          Copy-Item -Path 'Languagefiles/*' -Destination 'Build/x64/Release/Languagefiles/' -Recurse -Force
+
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
