@@ -292,10 +292,32 @@ namespace MDWMBlurGlass
         constructorStage = L"Loading configuration";
         LoadConfig(Utils::GetCurrentDir() + L"\\data\\config.ini");
         }
+        catch (const Mui::MError& error)
+        {
+            std::wstring message = L"MainWindowPage constructor failed during: ";
+            message += constructorStage;
+            message += L"\\nMiaoUI error: ";
+            message += error.whatW();
+            message += L"\\n";
+            message += error.fullText();
+            MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+            throw;
+        }
+        catch (const std::exception& error)
+        {
+            std::wstring message = L"MainWindowPage constructor failed during: ";
+            message += constructorStage;
+            message += L"\\nC++ exception: ";
+            for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
+                message += static_cast<wchar_t>(*p);
+            MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+            throw;
+        }
         catch (...)
         {
             std::wstring message = L"MainWindowPage constructor failed during: ";
             message += constructorStage;
+            message += L"\\nUnknown non-standard exception.";
             MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
             throw;
         }
