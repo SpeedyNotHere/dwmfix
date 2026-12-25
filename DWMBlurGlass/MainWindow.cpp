@@ -32,9 +32,12 @@ namespace MDWMBlurGlass
 
 	ColorPickerDlg* g_colorDialog = nullptr;
 	MainWindowPage* g_mainPage = nullptr;
+	std::wstring g_mainPageFailureStage;
 
 	bool MainWindow_InitWindow(const MWindowCtx* ctx, UIControl* root, XML::MuiXML* ui)
 	{
+		g_mainPageFailureStage.clear();
+
 		if (!ctx || !root || !ui)
 		{
 			MessageBoxW(nullptr,
@@ -98,6 +101,11 @@ namespace MDWMBlurGlass
 		{
 			std::wstring message = L"Startup failed during: ";
 			message += startupStage;
+			if (!g_mainPageFailureStage.empty())
+			{
+				message += L"\n";
+				message += g_mainPageFailureStage;
+			}
 			message += L"\nMiaoUI error: ";
 			message += error.whatW();
 			message += L"\n";
@@ -109,6 +117,11 @@ namespace MDWMBlurGlass
 		{
 			std::wstring message = L"Startup failed during: ";
 			message += startupStage;
+			if (!g_mainPageFailureStage.empty())
+			{
+				message += L"\n";
+				message += g_mainPageFailureStage;
+			}
 			message += L"\nC++ exception: ";
 			for (const unsigned char* p = reinterpret_cast<const unsigned char*>(error.what()); *p; ++p)
 				message += static_cast<wchar_t>(*p);
@@ -119,6 +132,11 @@ namespace MDWMBlurGlass
 		{
 			std::wstring message = L"Startup failed during: ";
 			message += startupStage;
+			if (!g_mainPageFailureStage.empty())
+			{
+				message += L"\n";
+				message += g_mainPageFailureStage;
+			}
 			message += L"\nAn unknown exception was thrown.";
 			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
