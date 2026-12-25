@@ -80,11 +80,11 @@ namespace MDWMBlurGlass
 			g_colorDialog = new ColorPickerDlg(root, ui);
 			g_mainPage->CreateTitleBar(ui);
 		}
-		catch (const std::exception& error)
+		catch (const std::exception&)
 		{
-			const std::wstring message = L"An exception occurred while creating the main UI: " +
-				std::wstring(error.what(), error.what() + strlen(error.what()));
-			MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+			MessageBoxW(nullptr,
+				L"A C++ exception occurred while creating the main UI. Check the page, dialog, and title-bar constructors.",
+				L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
 			return false;
 		}
 		catch (...)
