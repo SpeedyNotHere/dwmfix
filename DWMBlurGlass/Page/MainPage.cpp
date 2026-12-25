@@ -30,6 +30,9 @@ namespace MDWMBlurGlass
 
 	MainWindowPage::MainWindowPage(UIControl* parent, XML::MuiXML* ui) : MultiplePages(parent, ui)
 	{
+        const wchar_t* constructorStage = L"Building settings-page XML";
+        try
+        {
         std::wstring xml = MXMLCODE(
         <PropGroup id="group" frameColor="222,222,222,255" frameWidth="1" bgColor="255,255,255,200" frameRound="6" padding="10,10,10,5" />
         <PropGroup id="cdsp" normalColor="222,222,222,255" hoverColor="100,100,100,255" pressColor="150,150,150,255" autoSize="false" size="190,30" />
@@ -214,9 +217,11 @@ namespace MDWMBlurGlass
             </UIControl>
         </UIControl>);
         
+        constructorStage = L"Parsing and creating settings-page XML";
 		if(!ui->CreateUIFromXML(parent, xml))
 			throw std::invalid_argument("Invalid XML code!");
 
+        constructorStage = L"Finding main navigation bar";
 		auto navbar = parent->Child<UINavBar>(L"navbar");
 		navbar->AddItem(ui->GetStringValue(L"general"));
         navbar->AddItem(ui->GetStringValue(L"advanced"));
@@ -224,12 +229,14 @@ namespace MDWMBlurGlass
 		navbar->AddItem(ui->GetStringValue(L"config"));
 		navbar->AddItem(ui->GetStringValue(L"about"));
 
+        constructorStage = L"Finding color-mode navigation bar";
         navbar = parent->Child<UINavBar>(L"cmodenavbar");
         navbar->AddItem(ui->GetStringValue(L"cmodelight"));
         navbar->AddItem(ui->GetStringValue(L"cmodedark"));
 
         m_cmodeNavbar = navbar;
 
+        constructorStage = L"Finding blur-method selector";
         auto combox = parent->Child<UIComBox>(L"blurmethod");
         auto addItem = [&combox](auto&& title)
         {
@@ -241,17 +248,20 @@ namespace MDWMBlurGlass
         addItem(L"OldBlur (AccentBlurBehind)");
         addItem(L"DWMAPI (SystemBackdrop)");
 
+        constructorStage = L"Finding effect-type selector";
         combox = parent->Child<UIComBox>(L"effecttype");
         addItem(L"Blur");
         addItem(L"Aero");
         addItem(L"Acrylic");
 
+        constructorStage = L"Loading language information";
         auto langinfo = parent->Child<UILabel>(L"langauthor");
         auto info = GetCurrentLangInfo();
         std::wstring str = L"[" + info.local + L"] " + ui->GetStringValue(L"langauthor") + L" ";
         str += info.author;
         langinfo->SetAttribute(L"text", str);
 
+        constructorStage = L"Finding settings controls";
         m_page = parent;
         m_effLayer = m_page->Child(L"preblur");
 
@@ -275,9 +285,20 @@ namespace MDWMBlurGlass
         m_glassIntensityValue = m_page->Child<UISlider>(L"glassIntensitySlider");
         m_glassIntensityLabel = m_page->Child<UILabel>(L"glassIntensityValue");
 
+        constructorStage = L"Refreshing installation status";
         RefreshStatus();
+        constructorStage = L"Refreshing symbol status";
         RefreshSymStatus();
+        constructorStage = L"Loading configuration";
         LoadConfig(Utils::GetCurrentDir() + L"\\data\\config.ini");
+        }
+        catch (...)
+        {
+            std::wstring message = L"MainWindowPage constructor failed during: ";
+            message += constructorStage;
+            MessageBoxW(nullptr, message.c_str(), L"DWMBlurGlass startup diagnostic", MB_ICONERROR);
+            throw;
+        }
 	}
 
 	bool MainWindowPage::EventProc(UINotifyEvent event, UIControl* control, _m_param param)
