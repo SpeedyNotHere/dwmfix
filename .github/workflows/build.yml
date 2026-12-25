@@ -52,14 +52,31 @@ jobs:
           }
           msbuild DWMBlurGlass.sln /m /p:Configuration=Release /p:Platform=x64 "/p:MUI_LITE_LIBRARY=$env:MUI_LITE_LIBRARY"
 
-      - name: Include language files
+      - name: Package runtime resources
         shell: pwsh
         run: |
-          if (!(Test-Path 'Languagefiles/en-US.xml')) {
+          $output = 'Build/x64/Release'
+          $langSource = 'Languagefiles'
+          $resourceSource = 'DWMBlurGlass/uiproject/DWMBlurGlass/defaultres.dmres'
+
+          if (!(Test-Path (Join-Path $langSource 'en-US.xml'))) {
             throw 'The English language file was not found in the repository.'
           }
-          New-Item -ItemType Directory -Force -Path 'Build/x64/Release/Languagefiles' | Out-Null
-          Copy-Item -Path 'Languagefiles/*' -Destination 'Build/x64/Release/Languagefiles/' -Recurse -Force
+          if (!(Test-Path $resourceSource)) {
+            throw "The default UI resource file was not found: $resourceSource"
+          }
+
+          $langOutput = Join-Path $output 'data/lang'
+          $resourceOutput = Join-Path $output 'data'
+          New-Item -ItemType Directory -Force -Path $langOutput | Out-Null
+          New-Item -ItemType Directory -Force -Path $resourceOutput | Out-Null
+          Copy-Item -Path (Join-Path $langSource '*.xml') -Destination $langOutput -Force
+          Copy-Item -Path $resourceSource -Destination (Join-Path $resourceOutput 'defaultres.dmres') -Force
+
+          if (!(Test-Path (Join-Path $langOutput 'en-US.xml')) -or
+              !(Test-Path (Join-Path $resourceOutput 'defaultres.dmres'))) {
+            throw 'Runtime resource packaging verification failed.'
+          }
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
