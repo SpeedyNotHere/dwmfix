@@ -102,7 +102,7 @@ namespace MDWMBlurGlass
         <UIControl frame="0,95,485,100%" name="page1" visible="false" align="LinearV">
         	<UIControl frame="15,5,15f,115" align="LinearV" prop="group" autoSize="true" maxSize="455,180" minSize="455,90">
         		<UIControl frame="0,0,10f,30">
-                    <UIImgBox frame="0,0,18,18" autoSize="false" img="icon_code" />
+                    <UIImgBox frame="0,0,18,18" autoSize="false" img="icon_control" />
                     <UILabel pos="10,2" text="#blurmethod" />
                     <UIControl frame="0,0,100%,100%" align="LinearHL">
                         <UIComBox frame="0,0,260,26" name="blurmethod" fontSize="12" menuHeight="150" />
@@ -152,7 +152,7 @@ namespace MDWMBlurGlass
         xml += MXMLCODE(
         	<UIControl frame="15,5,15f,265" align="LinearV" prop="group" enable="true" name="miscSettings">
         		<UIControl autoSize="true">
-                    <UIImgBox frame="0,0,18,18" autoSize="false" img="icon_misc" />
+                    <UIImgBox frame="0,0,18,18" autoSize="false" img="icon_config" />
                     <UILabel pos="10,2" text="#miscsettings" />
         		</UIControl>
         		<UICheckBox pos="0,11" text="#enablecrossfade" name="crossFade" />
@@ -713,10 +713,10 @@ namespace MDWMBlurGlass
         	<PropGroup id="btnProp" autoSize="false" animate="true" aniAlphaType="true" />
         	<UIControl size="100%,1" name="borderColor" />
         	<UIControl size="100%,100%" name="Titlebar" align="LinearHL">
-        		<UIButton size="35,30" style="style_closebtn" name="Titlebar_Close" autoSize="false" />
-        		<UIButton size="35,30" style="style_minbtn" name="Titlebar_Minisize" autoSize="false" />
+        		<UIButton size="35,30" style="style_buttonDark" text="×" fontSize="16" name="Titlebar_Close" autoSize="false" />
+        		<UIButton size="35,30" style="style_buttonDark" text="−" fontSize="16" name="Titlebar_Minisize" autoSize="false" />
         		<UIControl bgColor="150,150,150,255" frame="3,12,1,8" />
-        		<UIButton style="style_savebtn" frame="3,0,35,30" name="savecfg1" enable="false" autoSize="false" />
+        		<UIButton style="style_buttonLight" text="✓" fontSize="14" frame="3,0,35,30" name="savecfg1" enable="false" autoSize="false" />
         	</UIControl>
         	<UILabel pos="10,10" fontSize="12" name="windTitle" />
         </UIControl>
