@@ -52,6 +52,16 @@ jobs:
           }
           msbuild DWMBlurGlass.sln /m /p:Configuration=Release /p:Platform=x64 "/p:MUI_LITE_LIBRARY=$env:MUI_LITE_LIBRARY"
 
+      - name: Include language files
+        shell: pwsh
+        run: |
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'Build/x64/Release/Languagefiles'
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item 'Languagefiles/*.xml' -Destination $destination -Force
+          if (!(Test-Path (Join-Path $destination 'en-US.xml'))) {
+            throw 'Required en-US.xml language file was not packaged.'
+          }
+
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
