@@ -32,9 +32,6 @@ jobs:
       - name: Set up NuGet
         uses: NuGet/setup-nuget@v2
 
-      - name: Restore MiaoUI Lite NuGet packages
-        run: nuget restore external/MiaoUILite/MiaoUI/packages.config -NonInteractive -PackagesDirectory external/MiaoUILite/packages
-
       - name: Build MiaoUI Lite
         shell: pwsh
         run: |
