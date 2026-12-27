@@ -102,7 +102,7 @@ namespace MDWMBlurGlass
 
 	HRESULT SymbolResolver::Walk(std::wstring_view dllName, string_view mask, function<bool(PSYMBOL_INFO, ULONG)> callback) try
 	{
-		wstring symPath = L"SRV*" + Utils::GetCurrentDir() + L"\\data\\symbols*http://msdl.microsoft.com/download/symbols";
+		wstring symPath = L"SRV*" + Utils::GetCurrentDir() + L"\\data\\symbols*https://msdl.microsoft.com/download/symbols";
 		return Walk(dllName, mask, symPath, callback);
 	}
 	CATCH_LOG_RETURN_HR(wil::ResultFromCaughtException())

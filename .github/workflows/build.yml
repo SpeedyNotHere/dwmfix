@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: Maplespe/MiaoUILite
-          ref: 2.0.8
+          ref: 3537e787417463b72eba556be01e89070781096b
           path: external/MiaoUILite
           persist-credentials: false
 
@@ -31,9 +31,6 @@ jobs:
 
       - name: Set up NuGet
         uses: NuGet/setup-nuget@v2
-
-      - name: Restore MiaoUI Lite NuGet packages
-        run: nuget restore external/MiaoUILite/MiaoUI/packages.config -NonInteractive -PackagesDirectory external/MiaoUILite/packages
 
       - name: Build MiaoUI Lite
         shell: pwsh
@@ -54,6 +51,27 @@ jobs:
             throw 'MiaoUI Lite x64 library was not built.'
           }
           msbuild DWMBlurGlass.sln /m /p:Configuration=Release /p:Platform=x64 "/p:MUI_LITE_LIBRARY=$env:MUI_LITE_LIBRARY"
+
+      - name: Package language files at the runtime path
+        shell: pwsh
+        run: |
+          # UIManager.cpp resolves XML files from <exe directory>\\data\\lang\\*.xml.
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'Build/x64/Release/data/lang'
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item 'Languagefiles/*.xml' -Destination $destination -Force
+          $files = @(Get-ChildItem -Path $destination -Filter '*.xml' -File)
+          if ($files.Count -eq 0) {
+            throw 'No language XML files were packaged into data/lang.'
+          }
+          $english = Join-Path $destination 'en-US.xml'
+          if (!(Test-Path $english)) {
+            throw 'Required data/lang/en-US.xml was not packaged.'
+          }
+          [xml]$document = Get-Content -LiteralPath $english -Raw
+          if ($document.DocumentElement.Name -ne 'lang' -or $document.DocumentElement.GetAttribute('local') -ne 'en-US') {
+            throw 'data/lang/en-US.xml has an unexpected XML root or locale.'
+          }
+          Write-Host "Packaged $($files.Count) language files into $destination"
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
