@@ -52,15 +52,26 @@ jobs:
           }
           msbuild DWMBlurGlass.sln /m /p:Configuration=Release /p:Platform=x64 "/p:MUI_LITE_LIBRARY=$env:MUI_LITE_LIBRARY"
 
-      - name: Include language files
+      - name: Package language files at the runtime path
         shell: pwsh
         run: |
-          $destination = Join-Path $env:GITHUB_WORKSPACE 'Build/x64/Release/Languagefiles'
+          # UIManager.cpp resolves XML files from <exe directory>\\data\\lang\\*.xml.
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'Build/x64/Release/data/lang'
           New-Item -ItemType Directory -Force -Path $destination | Out-Null
           Copy-Item 'Languagefiles/*.xml' -Destination $destination -Force
-          if (!(Test-Path (Join-Path $destination 'en-US.xml'))) {
-            throw 'Required en-US.xml language file was not packaged.'
+          $files = @(Get-ChildItem -Path $destination -Filter '*.xml' -File)
+          if ($files.Count -eq 0) {
+            throw 'No language XML files were packaged into data/lang.'
           }
+          $english = Join-Path $destination 'en-US.xml'
+          if (!(Test-Path $english)) {
+            throw 'Required data/lang/en-US.xml was not packaged.'
+          }
+          [xml]$document = Get-Content -LiteralPath $english -Raw
+          if ($document.DocumentElement.Name -ne 'lang' -or $document.DocumentElement.GetAttribute('local') -ne 'en-US') {
+            throw 'data/lang/en-US.xml has an unexpected XML root or locale.'
+          }
+          Write-Host "Packaged $($files.Count) language files into $destination"
 
       - name: Upload build output
         uses: actions/upload-artifact@v4
